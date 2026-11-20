@@ -1,8 +1,23 @@
-body{
-    height: 100%;
-    background-color: white;
-    /* overflow: hidden; */
+
+
+
+/* App.css */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
-/* *{
-    outline:1px solid black;
-} */
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background-color: #05070d;
+  color: #f8fafc;
+  scroll-behavior: smooth;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
