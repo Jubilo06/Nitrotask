@@ -41,5 +41,8 @@ app.use(express.json());
 
 // startReminderJob();
 const PORT = process.env.PORT || 5014;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  startReminderJob();
+});
 export default app;
