@@ -116,27 +116,50 @@ const checkAndSendReminders = async () => {
       const meetingDueDate = new Date(meeting.dueDate);
       const minutesUntilMeeting = Math.max(
         1,
-        Math.round((meetingDueDate.getTime() - now.getTime()) / (1000 * 60))
+        Math.round((meetingDueDate.getTime() - now.getTime()) / (1000 * 60)),
       );
 
       const subject = `Reminder: Meeting "${meeting.name}" begins in ${minutesUntilMeeting} min(s)`;
-      const htmlContent = createReminderEmailContent(meeting, minutesUntilMeeting);
+      const htmlContent = createReminderEmailContent(
+        meeting,
+        minutesUntilMeeting,
+      );
+
+      // Define the organizer info
+      const organizer = {
+        name: meeting.user?.name || "Meeting Organizer",
+        email: meeting.user?.email || null,
+      };
 
       let emailsSentCount = 0;
 
       // 1. Send to Team Members
-      if (Array.isArray(meeting.meetingMembers) && meeting.meetingMembers.length > 0) {
+      if (
+        Array.isArray(meeting.meetingMembers) &&
+        meeting.meetingMembers.length > 0
+      ) {
         for (const member of meeting.meetingMembers) {
           // FIX: Do not require member.notificationMethod === "email" strictly if it's undefined
-          const isEmailMethod = !member.notificationMethod || member.notificationMethod === "email";
+          const isEmailMethod =
+            !member.notificationMethod || member.notificationMethod === "email";
 
           if (member.email && isEmailMethod) {
             try {
-              console.log(`[ReminderJob] Sending reminder to member: ${member.email}`);
-              const success = await sendEmail(member.email, subject, htmlContent);
+              console.log(
+                `[ReminderJob] Sending reminder to member: ${member.email}`,
+              );
+              const success = await sendEmail(
+                member.email,
+                subject,
+                htmlContent,
+                organizer
+              );
               if (success) emailsSentCount++;
             } catch (err) {
-              console.error(`[ReminderJob] Failed to send email to member ${member.email}:`, err.message);
+              console.error(
+                `[ReminderJob] Failed to send email to member ${member.email}:`,
+                err.message,
+              );
             }
           }
         }
@@ -145,11 +168,21 @@ const checkAndSendReminders = async () => {
       // 2. Send to Meeting Owner / Creator
       if (meeting.user?.email) {
         try {
-          console.log(`[ReminderJob] Sending reminder to owner: ${meeting.user.email}`);
-          const success = await sendEmail(meeting.user.email, subject, htmlContent);
+          console.log(
+            `[ReminderJob] Sending reminder to owner: ${meeting.user.email}`,
+          );
+          const success = await sendEmail(
+            meeting.user.email,
+            subject,
+            htmlContent,
+            organizer
+          );
           if (success) emailsSentCount++;
         } catch (err) {
-          console.error(`[ReminderJob] Failed to send email to owner ${meeting.user.email}:`, err.message);
+          console.error(
+            `[ReminderJob] Failed to send email to owner ${meeting.user.email}:`,
+            err.message,
+          );
         }
       }
 
@@ -158,9 +191,13 @@ const checkAndSendReminders = async () => {
         await Todo.findByIdAndUpdate(meeting._id, {
           $set: { lastReminderSentAt: now },
         });
-        console.log(`[ReminderJob] Successfully sent ${emailsSentCount} reminder(s) for "${meeting.name}". Timestamp updated.`);
+        console.log(
+          `[ReminderJob] Successfully sent ${emailsSentCount} reminder(s) for "${meeting.name}". Timestamp updated.`,
+        );
       } else {
-        console.warn(`[ReminderJob] No emails could be delivered for meeting "${meeting.name}".`);
+        console.warn(
+          `[ReminderJob] No emails could be delivered for meeting "${meeting.name}".`,
+        );
       }
     }
   } catch (error) {
