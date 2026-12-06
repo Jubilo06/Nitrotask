@@ -42,6 +42,7 @@ app.use(express.json());
 // startReminderJob();
 const PORT = process.env.PORT || 5014;
 
+app.get("/health", (req, res) => res.status(200).send("OK"));
 app.get("/", (req, res) => {
   res.status(200).json({
     status: "active",
@@ -50,7 +51,7 @@ app.get("/", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
   startReminderJob();
 });
