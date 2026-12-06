@@ -41,6 +41,15 @@ app.use(express.json());
 
 // startReminderJob();
 const PORT = process.env.PORT || 5014;
+
+app.get("/", (req, res) => {
+  res.status(200).json({
+    status: "active",
+    message: "NitroTask Backend API is running smoothly 🚀",
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
   startReminderJob();
